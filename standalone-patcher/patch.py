@@ -209,7 +209,7 @@ def p_signature_compat(root):
     for cls in [f"{APP}/util/PermissionUtils", f"{APP}/RequestPermissionActivity"]:
         p_cls = find_class(root, cls)
         s_cls = read(p_cls)
-        s_cls2 = re.sub(r'invoke-static\s*\{\},\s*Landroid/os/Environment;->isExternalStorageManager\(\)Z\s+move-result\s+([vp]\d+)',
+        s_cls2 = re.sub(r'invoke-static\s*\{\},\s*Landroid/os/Environment;->isExternalStorageManager\(\)Z(?:\s+\.line \d+)*\s+move-result\s+([vp]\d+)',
                         r'const/4 \1, 0x1', s_cls)
         if s_cls2 != s_cls:
             write(p_cls, s_cls2)
