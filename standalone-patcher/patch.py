@@ -132,6 +132,10 @@ def p_copy_mod_classes(root):
     for f in glob.glob(os.path.join(MOD_SMALI, "*.smali")):
         shutil.copy(f, dst)
     log(f"copied {len(os.listdir(dst))} mod classes")
+    # LSPosed HiddenApiBypass (Apache-2.0), same smali dir as the mod classes.
+    bypass = os.path.join(dst[: -len(APP + os.sep + "mod")], "org", "lsposed", "hiddenapibypass")
+    shutil.copytree(os.path.join(MOD_SMALI, "hiddenapibypass"), bypass, dirs_exist_ok=True)
+    log("copied HiddenApiBypass")
 
 
 def p_feature(root):
@@ -182,6 +186,9 @@ def p_settings_ui(root):
 
 
 def p_signature_compat(root):
+    # Re-signed app loses Samsung's hidden-API exemption; native code reads hidden fields.
+    insert_after_locals(root, f"{APP}/CameraApplication", r"^\.method public onCreate\(\)V",
+                        f"    invoke-static {{}}, {MOD}/SafeSys;->exemptHiddenApis()V\n", "hidden-api")
     # Calls that need Samsung-signature permissions -> safe wrappers.
     replace_once(root, f"{APP}/CameraApplication",
         "    invoke-virtual {v0, v1, v2}, Landroid/app/SemActivityTaskManager;->getCameraCutoutSetting(ILjava/lang/String;)I\n",
